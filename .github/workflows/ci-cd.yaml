@@ -49,4 +49,17 @@ jobs:
         tags: |
           ${{ secrets.DOCKERHUB_USERNAME }}/devops-app:latest
           ${{ secrets.DOCKERHUB_USERNAME }}/devops-app:${{ github.sha }}
+  deploy:
+    needs: build-and-push
+    runs-on: self-hosted
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
 
+    - name: Deploy to Kubernetes
+      run: |
+        kubectl set image deployment/devops-app \
+          devops-app=roronoazoro777/devops-app:${{ github.sha }} \
+          --namespace=default
+        kubectl rollout status deployment/devops-app \
+          --namespace=default
